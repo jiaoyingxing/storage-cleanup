@@ -130,6 +130,16 @@ test("English locale contains no CJK characters", () => {
   }
 });
 
+test("English locale uses the official brand name RedNote", () => {
+  // 2026-11-30: 拼音 "Xiaohongshu" 不是小红书官方英文名；英文面统一用 RedNote。
+  // 域名、代码标识（CSS 类、key 名）保持原样，不参与本门。
+  assert.equal(en["settings.contact.xiaohongshu"], "RedNote");
+  assert.match(en["settings.about.feedbackDesc"], /on RedNote/);
+  for (const key of Object.keys(en) as Array<keyof typeof en>) {
+    assert.doesNotMatch(en[key], /Xiaohongshu/, `${key} still uses the pinyin name`);
+  }
+});
+
 test("t() selects plural variants by count", () => {
   const enI18n = new I18n("en");
   assert.equal(enI18n.t("count.files", { count: 1 }), "1 file");

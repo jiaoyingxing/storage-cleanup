@@ -216,7 +216,7 @@ const en: LocaleStrings = {
   "settings.about.author": "Author",
   "settings.about.authorName": "Jiao Yingxing (焦应行)",
   "settings.about.feedback": "Feedback",
-  "settings.about.feedbackDesc": "If you run into a problem, open an issue on GitHub or send me a message on Xiaohongshu.",
+  "settings.about.feedbackDesc": "If you run into a problem, open an issue on GitHub or send me a message on RedNote.",
   "settings.notice.page": "Usage notes",
   "settings.notice.pageDesc": "Scan scope, read-only boundaries, cleanup behavior, privacy, and tips.",
   "settings.notice.scope": "What is scanned",
@@ -230,7 +230,7 @@ const en: LocaleStrings = {
   "settings.notice.caution": "Before you clean",
   "settings.notice.cautionDesc": "Cleanup changes files in your vault. Check paths and sizes before you start; deletions only run when you start them.",
   "settings.contact.github": "GitHub",
-  "settings.contact.xiaohongshu": "Xiaohongshu",
+  "settings.contact.xiaohongshu": "RedNote",
 
   // ---- Notices ----
   "notice.pathCopied": "Path copied",

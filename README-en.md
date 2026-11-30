@@ -195,7 +195,7 @@ File size, modified time, and each plugin's `manifest.json` (name, version, auth
 
 ### 8.3 Privacy
 
-The plugin does not use the network and collects no data: no telemetry, ads, or accounts. The GitHub and Xiaohongshu buttons in settings only open your browser when you click them.
+The plugin does not use the network and collects no data: no telemetry, ads, or accounts. The GitHub and RedNote buttons in settings only open your browser when you click them.
 
 ### 8.4 How sizes are measured
 
@@ -254,7 +254,7 @@ Yes. Desktop and mobile share one view that adapts to the screen width.
 Storage Cleanup is open source under the [MIT License](./LICENSE).
 
 - Bug reports, reproducible issues, and feature requests: [GitHub Issues](https://github.com/jiaoyingxing/storage-cleanup/issues). PRs are welcome.
-- Community and release news: search Xiaohongshu for **焦应行**.
+- Community and release news: search RedNote for **焦应行**.
 
 <details>
 <summary>Building from source</summary>
