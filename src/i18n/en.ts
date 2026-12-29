@@ -11,7 +11,6 @@ const en: LocaleStrings = {
 
   // ---- View shell ----
   "view.title": "Storage Cleanup",
-  "view.more": "More",
   "view.scanning": "Scanning…",
   "view.scanFailedTitle": "Scan failed",
 
@@ -143,7 +142,6 @@ const en: LocaleStrings = {
   "action.details": "Details",
   "action.collapse": "Collapse",
   "action.copyPath": "Copy path",
-  "action.copyReport": "Copy scan report",
   "action.openFile": "Open file",
   "action.moveToTrash": "Move to .trash",
   "action.deletePermanently": "Delete permanently",
@@ -235,8 +233,6 @@ const en: LocaleStrings = {
   // ---- Notices ----
   "notice.pathCopied": "Path copied",
   "notice.pluginPathCopied": "Plugin path copied",
-  "notice.reportCopied": "Report copied",
-  "notice.noReport": "No report to copy yet",
   "notice.copyFailed": "Could not copy",
   "notice.fileMissing": "File no longer exists",
 

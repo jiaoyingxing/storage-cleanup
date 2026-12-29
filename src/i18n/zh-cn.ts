@@ -11,7 +11,6 @@ const zhCN: LocaleStrings = {
 
   // ---- 视图外壳 ----
   "view.title": "存储清理",
-  "view.more": "更多",
   "view.scanning": "正在扫描…",
   "view.scanFailedTitle": "扫描失败",
 
@@ -143,7 +142,6 @@ const zhCN: LocaleStrings = {
   "action.details": "详情",
   "action.collapse": "收起",
   "action.copyPath": "复制路径",
-  "action.copyReport": "复制扫描报告",
   "action.openFile": "打开文件",
   "action.moveToTrash": "移入 .trash",
   "action.deletePermanently": "永久删除",
@@ -235,8 +233,6 @@ const zhCN: LocaleStrings = {
   // ---- 提示 ----
   "notice.pathCopied": "路径已复制",
   "notice.pluginPathCopied": "插件路径已复制",
-  "notice.reportCopied": "报告已复制",
-  "notice.noReport": "还没有可复制的报告",
   "notice.copyFailed": "复制失败",
   "notice.fileMissing": "文件不存在",
 

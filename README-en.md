@@ -65,7 +65,7 @@ Three entry points, one tab:
 
 Every page except the overview has **Back** in the top left; the row of levels in the header is clickable too. Esc does the same as **Back**.
 
-The **More** menu at the top right has **Rescan** and **Copy scan report**.
+The **Rescan** button at the top right updates the scan result.
 
 ## 3. Overview
 
@@ -191,7 +191,7 @@ Logical file sizes, so the number can be lower than what the disk reports. The t
 
 ### 8.5 When scanning happens
 
-The first time you open the view it scans automatically. After adding or removing files, use **More → Rescan**.
+The first time you open the view it scans automatically. After adding or removing files, click **Rescan** at the top right.
 
 ## 9. Settings page
 
@@ -217,7 +217,7 @@ The interface follows Obsidian's language and appears in Chinese or English. Rel
 The plugin measures logical file sizes while the system reports disk usage; block alignment, compression, and cloud placeholders all create differences.
 
 **A file I just deleted or added is not in the list.**
-The list is the previous scan's result. Use **More → Rescan**.
+The list is the previous scan's result. Click **Rescan** at the top right.
 
 **Why is a large file missing from the cleanup candidates?**
 Candidates come only from non-hidden content files. A file in the configuration folder, `.trash`, or a hidden path never appears.

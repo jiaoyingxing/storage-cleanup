@@ -26,6 +26,8 @@ export default class StorageCleanupPlugin extends Plugin {
     this.addCommand({
       id: "open-storage-map",
       name: this.i18n.t("command.openStorageMap"),
+      // Same glyph as the ribbon entry that opens this same view.
+      icon: "hard-drive",
       callback: () => {
         void this.openStorageView();
       }

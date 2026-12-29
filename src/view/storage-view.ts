@@ -28,7 +28,6 @@ import {
   formatDurationShort,
   formatPercent
 } from "../scan/format";
-import { buildReportText } from "../scan/report";
 import { scanStorage } from "../scan/scanner";
 import type {
   ContentTypeKey,
@@ -41,6 +40,7 @@ import type {
 import { CleanupConfirmModal } from "./cleanup-modal";
 import { computeBottomInset } from "./bottom-inset";
 import type { InsetRect } from "./bottom-inset";
+import { isHostViewAction } from "./view-header";
 
 export const VIEW_TYPE_STORAGE_CLEANUP = "storage-cleanup-view";
 
@@ -194,6 +194,12 @@ export class StorageCleanupView extends ItemView {
   private errorsOpen = false;
   private folderCache = new Map<string, FolderNode>();
   private actionsAdded = false;
+  private rescanActionEl: HTMLElement | null = null;
+  private viewLeafEl: HTMLElement | null = null;
+  private viewActionsEl: HTMLElement | null = null;
+  private viewHeaderObserver: MutationObserver | null = null;
+  private viewHeaderFrame: number | null = null;
+  private readonly hiddenHostActions = new Set<HTMLElement>();
   private scrollerEl: HTMLElement | null = null;
   private statusLayerEl: HTMLElement | null = null;
   private status: StatusState | null = null;
@@ -291,6 +297,7 @@ export class StorageCleanupView extends ItemView {
   }
 
   async onClose(): Promise<void> {
+    this.restoreViewHeaderSuppression();
     this.teardownBottomInset();
     this.teardownBreadcrumb();
     this.clearStatusTimers();
@@ -309,11 +316,157 @@ export class StorageCleanupView extends ItemView {
   private addHeaderActions(): void {
     if (this.actionsAdded) return;
     this.actionsAdded = true;
-    this.addAction("circle-plus", this.i18n.t("view.more"), (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      this.openQuickActionsMenu(event);
+    this.rescanActionEl = this.addAction(
+      "refresh-cw",
+      this.i18n.t("action.rescan"),
+      (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        if (this.scanning) return;
+        void this.scan(true);
+      }
+    );
+    this.rescanActionEl.addClass("storage-cleanup-view-action");
+    this.syncRescanAction();
+    this.setupViewHeaderSuppression();
+    this.registerEvent(
+      this.app.workspace.on("layout-change", () => {
+        this.syncViewHeader();
+      })
+    );
+  }
+
+  private syncRescanAction(): void {
+    const el = this.rescanActionEl;
+    if (!el) return;
+    if (this.scanning) {
+      el.addClass("mod-disabled");
+      el.setAttribute("aria-disabled", "true");
+      el.setAttribute("tabindex", "-1");
+      return;
+    }
+    el.removeClass("mod-disabled");
+    el.removeAttribute("aria-disabled");
+    el.removeAttribute("tabindex");
+  }
+
+  private setupViewHeaderSuppression(): void {
+    this.syncViewHeader();
+  }
+
+  /**
+   * 宿主在插件视图的 header 里还会放「书签」和「更多选项」两个动作。
+   * 本视图只保留自己的动作；识别只认宿主按钮自己的无障碍标签与
+   * `mod-bookmark`，不按图标或位置猜，避免误伤其他插件的动作。
+   */
+  private syncViewHeader(): void {
+    const leafEl = this.containerEl.closest(".workspace-leaf");
+    if (!leafEl || !leafEl.instanceOf(HTMLElement)) return;
+    if (this.viewLeafEl !== leafEl) {
+      this.viewLeafEl?.removeClass("storage-cleanup-leaf");
+      this.viewLeafEl = leafEl;
+      leafEl.addClass("storage-cleanup-leaf");
+    }
+
+    const viewActionsEl = leafEl.querySelector<HTMLElement>(".view-actions");
+    if (this.viewActionsEl !== viewActionsEl) {
+      this.viewHeaderObserver?.disconnect();
+      this.viewHeaderObserver = null;
+      this.viewActionsEl = viewActionsEl;
+      if (viewActionsEl) {
+        this.viewHeaderObserver = new MutationObserver(() => {
+          this.scheduleViewHeaderSync();
+        });
+        this.viewHeaderObserver.observe(viewActionsEl, { childList: true });
+      }
+    }
+    this.syncHostViewActions(viewActionsEl);
+  }
+
+  private scheduleViewHeaderSync(): void {
+    if (this.viewHeaderFrame !== null) return;
+    this.viewHeaderFrame = window.requestAnimationFrame(() => {
+      this.viewHeaderFrame = null;
+      this.syncViewHeader();
     });
+  }
+
+  private syncHostViewActions(viewActionsEl: HTMLElement | null): void {
+    const buttons = viewActionsEl
+      ? Array.from(
+          viewActionsEl.querySelectorAll<HTMLElement>(
+            ":scope > .clickable-icon.view-action"
+          )
+        )
+      : [];
+    const current = new Set(buttons);
+
+    for (const el of [...this.hiddenHostActions]) {
+      if (!current.has(el)) {
+        this.setHostViewActionHidden(el, false);
+        this.hiddenHostActions.delete(el);
+      }
+    }
+
+    for (const el of buttons) {
+      if (el === this.rescanActionEl || el.hasClass("storage-cleanup-view-action")) {
+        this.setHostViewActionHidden(el, false);
+        this.hiddenHostActions.delete(el);
+        continue;
+      }
+      if (isHostViewAction(this.readViewActionLabels(el), Array.from(el.classList))) {
+        this.setHostViewActionHidden(el, true);
+        this.hiddenHostActions.add(el);
+        continue;
+      }
+      this.setHostViewActionHidden(el, false);
+      this.hiddenHostActions.delete(el);
+    }
+  }
+
+  private readViewActionLabels(el: HTMLElement): {
+    ariaLabel: string | null;
+    title: string | null;
+    dataTooltip: string | null;
+    ariaDescription: string | null;
+  } {
+    return {
+      ariaLabel: el.getAttribute("aria-label"),
+      title: el.getAttribute("title"),
+      dataTooltip: el.getAttribute("data-tooltip"),
+      ariaDescription: el.getAttribute("aria-description")
+    };
+  }
+
+  private setHostViewActionHidden(el: HTMLElement, hidden: boolean): void {
+    const isHidden = el.hasClass("storage-cleanup-native-action-hidden");
+    if (hidden === isHidden) return;
+    if (hidden) {
+      el.addClass("storage-cleanup-native-action-hidden");
+      el.setAttribute("aria-hidden", "true");
+      el.setAttribute("tabindex", "-1");
+      return;
+    }
+    el.removeClass("storage-cleanup-native-action-hidden");
+    el.removeAttribute("aria-hidden");
+    el.removeAttribute("tabindex");
+  }
+
+  private restoreViewHeaderSuppression(): void {
+    this.viewHeaderObserver?.disconnect();
+    this.viewHeaderObserver = null;
+    if (this.viewHeaderFrame !== null) {
+      window.cancelAnimationFrame(this.viewHeaderFrame);
+      this.viewHeaderFrame = null;
+    }
+    for (const el of this.hiddenHostActions) {
+      this.setHostViewActionHidden(el, false);
+    }
+    this.hiddenHostActions.clear();
+    this.viewLeafEl?.removeClass("storage-cleanup-leaf");
+    this.viewLeafEl = null;
+    this.viewActionsEl = null;
+    this.rescanActionEl = null;
   }
 
   private async scan(manual: boolean): Promise<boolean> {
@@ -325,6 +478,7 @@ export class StorageCleanupView extends ItemView {
       return false;
     }
     this.scanning = true;
+    this.syncRescanAction();
     if (manual && this.plugin.lastResult) {
       this.showRunningStatus(this.i18n.t("status.rescanning"));
     }
@@ -352,6 +506,7 @@ export class StorageCleanupView extends ItemView {
       return false;
     } finally {
       this.scanning = false;
+      this.syncRescanAction();
       this.saveScroll();
       this.renderCurrent();
     }
@@ -3001,8 +3156,14 @@ export class StorageCleanupView extends ItemView {
     onClick: () => void,
     variant: "default" | "primary" | "danger" = "default"
   ): HTMLButtonElement {
+    // 危险动作与确认弹窗保持同一套宿主语义：`mod-warning` 在手机布局被宿主改成
+    // 浅底红字，只有 `mod-cta mod-destructive` 在桌面与手机都保持红底白字。
     const variantClass =
-      variant === "primary" ? " mod-cta" : variant === "danger" ? " mod-warning" : "";
+      variant === "primary"
+        ? " mod-cta"
+        : variant === "danger"
+          ? " mod-cta mod-destructive"
+          : "";
     const button = parent.createEl("button", {
       cls: `sc-action-btn${variantClass}`
     });
@@ -3031,40 +3192,6 @@ export class StorageCleanupView extends ItemView {
           });
       });
     }
-    this.showMenuAtTrigger(menu, event);
-  }
-
-  private openQuickActionsMenu(event: MouseEvent): void {
-    const menu = new Menu();
-
-    menu.addItem((item) => {
-      item
-        .setTitle(this.i18n.t("action.rescan"))
-        .setIcon("refresh-cw")
-        .setDisabled(this.scanning)
-        .onClick(() => {
-          void this.scan(true);
-        });
-    });
-
-    menu.addItem((item) => {
-      item
-        .setTitle(this.i18n.t("action.copyReport"))
-        .setIcon("copy")
-        .setDisabled(!this.plugin.lastResult)
-        .onClick(() => {
-          const result = this.plugin.lastResult;
-          if (!result) {
-            this.showInfoStatus(this.i18n.t("notice.noReport"));
-            return;
-          }
-          void this.copyText(
-            buildReportText(result, this.i18n),
-            this.i18n.t("notice.reportCopied")
-          );
-        });
-    });
-
     this.showMenuAtTrigger(menu, event);
   }
 

@@ -10,6 +10,15 @@
   overflow: hidden;
 }
 
+/* 宿主 view header 的「书签」「更多选项」不属于本视图，只保留插件动作。
+   view-actions 在 leaf chrome 里、不在 contentEl 内，所以用 leaf 类名收窄；
+   作用域同时保证不碰其他插件视图的 header。 */
+.storage-cleanup-leaf
+  .view-actions
+  > .clickable-icon.view-action.storage-cleanup-native-action-hidden {
+  display: none;
+}
+
 .storage-cleanup-view .sc-shell {
   position: relative;
   display: flex;

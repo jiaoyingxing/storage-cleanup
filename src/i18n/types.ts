@@ -21,7 +21,6 @@ export interface LocaleStrings {
 
   // ---- View shell ----
   "view.title": string;
-  "view.more": string;
   "view.scanning": string;
   "view.scanFailedTitle": string;
 
@@ -153,7 +152,6 @@ export interface LocaleStrings {
   "action.details": string;
   "action.collapse": string;
   "action.copyPath": string;
-  "action.copyReport": string;
   "action.openFile": string;
   "action.moveToTrash": string;
   "action.deletePermanently": string;
@@ -245,8 +243,6 @@ export interface LocaleStrings {
   // ---- Notices ----
   "notice.pathCopied": string;
   "notice.pluginPathCopied": string;
-  "notice.reportCopied": string;
-  "notice.noReport": string;
   "notice.copyFailed": string;
   "notice.fileMissing": string;
 
